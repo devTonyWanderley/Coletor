@@ -1,5 +1,5 @@
 // =============================================================================
-// Arquivo:      serial_android.cpp (C:\DEV\Coletor\COM\serial_win.cpp)
+// Arquivo:      serial_win.cpp (C:\DEV\Coletor\COM\serial_win.cpp)
 // Camada:       Aquisição de Hardware
 // Responsável:  Descobre adaptadores USB-Serial conectados na porta e
 //               lê o fluxo de bytes brutos respeitando ConfigSerial.
