@@ -67,6 +67,28 @@ std::string Gd5Coleta::QuadroAck()
     return MontarQuadro("\x06");
 }
 
+bool Gd5Coleta::DecodificarBloco45(std::string_view bloco45, ObservacaoGd5& out) noexcept
+{
+    // Layout validado (45 bytes):
+    // ? +00002772m 0840050 +0362609d +00002756[t|*] 20 +00 +30
+    if (bloco45.size() < 45 || bloco45.front() != '?') return false;
+
+    int sdDecMm = 0;
+    int hdDecMm = 0;
+
+    if (!LerInteiro(bloco45.substr(1, 9), sdDecMm)) return false;
+    if (!LerGggMmSs(bloco45.substr(11, 7), out.zenitalGraus)) return false;
+    if (!LerGggMmSs(bloco45.substr(18, 8), out.azimuteGraus)) return false;
+    if (!LerInteiro(bloco45.substr(27, 9), hdDecMm)) return false;
+    if (!LerInteiro(bloco45.substr(37, 2), out.tempCelsius)) return false;
+    if (!LerInteiro(bloco45.substr(39, 3), out.constanteMm)) return false;
+    if (!LerInteiro(bloco45.substr(42, 3), out.ppm)) return false;
+
+    out.sdMetros = static_cast<double>(sdDecMm) / 1000.0;
+    out.hdMetros = static_cast<double>(hdDecMm) / 1000.0;
+    return true;
+}
+
 std::optional<ObservacaoGd5> Gd5Coleta::DecodificarLinha(std::string_view linhaBruta) noexcept
 {
     const std::size_t posEtx = linhaBruta.find('\x03');
@@ -82,24 +104,10 @@ std::optional<ObservacaoGd5> Gd5Coleta::DecodificarLinha(std::string_view linhaB
     if (!LerInteiro(bccTxt, bccRecebido)) return std::nullopt;
     if (bccRecebido != static_cast<int>(CalcularBcc(corpo))) return std::nullopt;
 
-    // Layout validado:
-    // ? +00002772m 0840050 +0362609d +00002756t 20 +00 +30  (45 bytes)
-    if (corpo.size() < 45) return std::nullopt;
-
-    int sdMm = 0;
-    int hdMm = 0;
     ObservacaoGd5 obs;
+    obs.tipo = TipoRegistroGd5::VisadaPonto;
+    if (!DecodificarBloco45(corpo, obs)) return std::nullopt;
 
-    if (!LerInteiro(corpo.substr(1, 9), sdMm)) return std::nullopt;
-    if (!LerGggMmSs(corpo.substr(11, 7), obs.vGraus)) return std::nullopt;
-    if (!LerGggMmSs(corpo.substr(18, 8), obs.hzGraus)) return std::nullopt;
-    if (!LerInteiro(corpo.substr(27, 9), hdMm)) return std::nullopt;
-    if (!LerInteiro(corpo.substr(37, 2), obs.tempCelsius)) return std::nullopt;
-    if (!LerInteiro(corpo.substr(39, 3), obs.constanteMm)) return std::nullopt;
-    if (!LerInteiro(corpo.substr(42, 3), obs.ppm)) return std::nullopt;
-
-    obs.sdMetros = static_cast<double>(sdMm) / 1000.0;
-    obs.hdMetros = static_cast<double>(hdMm) / 1000.0;
     return obs;
 }
 } // namespace TP

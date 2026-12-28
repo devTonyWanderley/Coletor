@@ -7,7 +7,7 @@
    "qtPluginsDirectory": "plugins",
    "qtQmlDirectory": "qml",
    "sdk": "C:/Users/tonyw/AppData/Local/Android/Sdk",
-   "sdkBuildToolsRevision": "35.0.0",
+   "sdkBuildToolsRevision": "34.0.0",
    "ndk": "C:/Users/tonyw/AppData/Local/Android/Sdk/ndk/25.1.8937393",
    "toolchain-prefix": "llvm",
    "tool-prefix": "llvm",

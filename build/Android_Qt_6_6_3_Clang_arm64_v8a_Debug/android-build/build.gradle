@@ -35,8 +35,9 @@ android {
      * Changing them manually might break the compilation!
      *******************************************************/
 
-    compileSdkVersion androidCompileSdkVersion
-    buildToolsVersion androidBuildToolsVersion
+    compileSdkVersion 34
+    buildToolsVersion "34.0.0"
+
     ndkVersion androidNdkVersion
 
     // Extract native libraries from the APK
